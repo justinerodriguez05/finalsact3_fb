@@ -50,7 +50,7 @@ USE_TZ = True
 
 # Static files (CSS, default images)
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"   # collectstatic target (PythonAnywhere)
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Media files (uploaded profile pictures)
 MEDIA_URL = "/media/"

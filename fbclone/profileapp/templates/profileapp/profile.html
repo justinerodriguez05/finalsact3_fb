@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }} | Facebook</title>
+  <link rel="stylesheet" href="{% static 'profileapp/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="left"><div class="logo">f</div><input class="search" placeholder="Search Facebook"></div>
+  <nav><span class="active">🏠</span><span>👥</span><span>▶️</span><span>🛍️</span></nav>
+  <div class="right">
+    <img src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profileapp/images/default_avatar.svg' %}{% endif %}" alt="">
+  </div>
+</header>
+
+{% for m in messages %}<div class="wrap"><div class="msg {{ m.tags }}">{{ m }}</div></div>{% endfor %}
+
+<section class="header">
+  <div class="wrap">
+    <div class="cover" style="background-image:url('{% if profile.cover_photo %}{{ profile.cover_photo.url }}{% else %}{% static 'profileapp/images/default_cover.svg' %}{% endif %}')"></div>
+    <div class="identity">
+      <div class="avatar-box">
+        <img class="avatar" alt="{{ profile.name }}"
+             src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profileapp/images/default_avatar.svg' %}{% endif %}">
+        <form method="post" action="{% url 'upload_picture' %}" enctype="multipart/form-data" id="picForm">
+          {% csrf_token %}
+          <label class="cam" title="Update profile picture">📷
+            <input type="file" name="profile_picture" accept="image/*" onchange="document.getElementById('picForm').submit()">
+          </label>
+        </form>
+      </div>
+      <div class="names">
+        <h1>{{ profile.name }}</h1>
+        <p>{{ posts.count }} post{{ posts.count|pluralize }} · 1.2K friends</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary">＋ Add to story</button>
+        <button class="btn">✏️ Edit profile</button>
+      </div>
+    </div>
+    <div class="tabs"><span class="active">Posts</span><span>About</span><span>Friends</span><span>Photos</span><span>Videos</span></div>
+  </div>
+</section>
+
+<main class="wrap main">
+  <aside>
+    <div class="card intro">
+      <h2>Intro</h2>
+      <p class="bio">{{ profile.bio }}</p>
+      <ul>
+        <li>🎂 <span>Born <strong>{{ profile.birthdate|date:"F j, Y" }}</strong></span></li>
+        {% if profile.works_at %}<li>🎓 <span>{{ profile.works_at }}</span></li>{% endif %}
+        {% if profile.lives_in %}<li>🏠 <span>Lives in <strong>{{ profile.lives_in }}</strong></span></li>{% endif %}
+      </ul>
+    </div>
+  </aside>
+
+  <section>
+    <div class="card">
+      <form method="post" action="{% url 'add_post' %}">
+        {% csrf_token %}
+        <div class="composer">
+          <img alt="" src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profileapp/images/default_avatar.svg' %}{% endif %}">
+          {{ post_form.content }}
+        </div>
+        <div class="composer-actions"><button class="btn primary" type="submit">Post</button></div>
+      </form>
+    </div>
+
+    {% for post in posts %}
+    <article class="card">
+      <div class="post-head">
+        <img alt="" src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profileapp/images/default_avatar.svg' %}{% endif %}">
+        <div><strong>{{ profile.name }}</strong><small>{{ post.created_at|timesince }} ago · 🌐</small></div>
+      </div>
+      <p class="post-body">{{ post.content }}</p>
+      <div class="counts"><span>👍❤️ 128</span><span>14 comments · 3 shares</span></div>
+      <div class="reactions">
+        <button onclick="this.classList.toggle('liked')">👍 Like</button>
+        <button>💬 Comment</button>
+        <button>↗️ Share</button>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+</body>
+</html>
